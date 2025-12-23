@@ -6,6 +6,11 @@
   (libraries ctypes ctypes.stubs)
   )
 
+(executable
+  (name unix_errno_dirname)
+  (modules unix_errno_dirname)
+  )
+
 (executables
   (names unix_errno_stubgen_c unix_errno_stubgen_ml)
   (modules unix_errno_stubgen_c unix_errno_stubgen_ml)
@@ -46,10 +51,19 @@
   )
 
 (rule
+ (target clibs_include_path)
+ (action
+  (with-stdout-to
+   %{target}
+   (run
+    %{exe:unix_errno_dirname.exe}
+    %{lib:ctypes:ctypes_cstubs_internals.h}))))
+
+(rule
   (targets unix_errno_types_detect.exe)
   (deps unix_errno_types_detect.c)
-  (action (bash
-    "%{cc} %{deps} -I `dirname %{lib:ctypes:ctypes_cstubs_internals.h}` -I %{ocaml_where} -o %{targets}"))
+  (action (run
+    %{ocaml-config:c_compiler} %{deps} -I %{read-lines:clibs_include_path} -I %{ocaml_where} -o %{targets}))
   )
 
 (rule
